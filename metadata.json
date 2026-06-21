@@ -1,0 +1,6 @@
+{
+  "name": "Martial Arts Kids Seminar Proposal",
+  "description": "An interactive digital presentation slide deck proposing a two-hour kids martial arts seminar centered on combat, confidence, and community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
