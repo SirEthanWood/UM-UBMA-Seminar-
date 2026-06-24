@@ -3,14 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
-  Maximize2,
-  Minimize2,
-  Play,
-  Pause,
-  RotateCcw,
-  BookOpen,
   Printer,
-  Sliders,
   Sparkles,
   Info
 } from 'lucide-react';
@@ -32,13 +25,8 @@ export default function MainPresenter({ onStartPlanner }: MainPresenterProps) {
   // Slide state tracking
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isPresenterMode, setIsPresenterMode] = useState(false);
   const [isPrintLayout, setIsPrintLayout] = useState(false);
-  const [presentationTheme, setPresentationTheme] = useState<'bold-typography' | 'classic-light' | 'mint-forest' | 'dark-cosmic'>('bold-typography');
-
-  // Practicing timer state
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [presentationTheme, setPresentationTheme] = useState<'bold-typography' | 'classic-light' | 'mint-forest' | 'dark-cosmic'>('dark-cosmic');
 
   const slidesData = [
     { id: 'cover', title: 'Empowerment Title', component: () => <SlideTitle onStartPlanner={() => setCurrentSlideIndex(4)} />, category: 'Introduction' },
@@ -48,29 +36,6 @@ export default function MainPresenter({ onStartPlanner }: MainPresenterProps) {
     { id: 'planner', title: 'Seminar Proposal Planner', component: () => <SlidePlanner />, category: 'Budget Customizer' },
     { id: 'roadmap', title: 'Next Steps After Seminar', component: () => <SlideNextSteps />, category: 'Next Steps' }
   ];
-
-  // Key presenter notes for Ethan, Frans & Dave to pitch seamlessly
-  const presenterNotes = [
-    "Introduction: Establish credibility. Present name, duration of 2 hours, and participant rate ($65). Let them know this is an active, physical, but highly safe and emotionally grounded seminar.",
-    "Pedagogy: Emphasize that martial arts is for everyone. Detail the goal of this class: clear physical literacy on standing up, transitioning safely to the ground, and protecting oneself once there.",
-    "Curriculum: Walk them through the timeline blocks: warm-up, core striking (jab/hook/kick), wrestling/takedowns from level changes, and BJJ (armbar/back take/RNC). Underline the 5-min hydration breaks and review.",
-    "Instructors: Ethan, Frans and Dave McAlinden. Tell the client we have deep, specialized backgrounds in grappling/BJJ, karate/weapons, and wrestling/athletic training.",
-    "Planner: Direct the client to the interactive slider. Show them how the budget scale works on a strict $65 rate. Remind them they can request a custom invoice right now in real time.",
-    "Next Steps: Encourage parents to register with Upper Borough Martial Arts (UBMA NY) and join our mailing list to stay updated on future seminars and possible open mats."
-  ];
-
-  // Practice timer logic
-  useEffect(() => {
-    let interval: any = null;
-    if (isTimerRunning) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => prev + 1);
-      }, 1000);
-    } else {
-      clearInterval(interval);
-    }
-    return () => clearInterval(interval);
-  }, [isTimerRunning]);
 
   // Keyboard navigation event binding
   useEffect(() => {
@@ -100,17 +65,6 @@ export default function MainPresenter({ onStartPlanner }: MainPresenterProps) {
     if (currentSlideIndex > 0) {
       setCurrentSlideIndex((c) => c - 1);
     }
-  };
-
-  const formatTimer = (secs: number) => {
-    const m = Math.floor(secs / 60).toString().padStart(2, '0');
-    const s = (secs % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-  };
-
-  const resetTimer = () => {
-    setTimerSeconds(0);
-    setIsTimerRunning(false);
   };
 
   const toggleFullscreen = () => {
@@ -202,7 +156,7 @@ export default function MainPresenter({ onStartPlanner }: MainPresenterProps) {
   }
 
   return (
-    <div className={`min-h-screen py-4 px-4 sm:px-6 flex flex-col justify-between transition-colors duration-300 ${isPresenterMode ? 'bg-[#0f141d] text-white' : themeStyle.background}`}>
+    <div className={`min-h-screen py-4 px-4 sm:px-6 flex flex-col justify-between transition-colors duration-300 ${themeStyle.background}`}>
       {/* Top Navigation Frame */}
       <header className="max-w-6xl w-full mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 border-b pb-2 border-slate-200/10 mb-3">
         <div className="flex items-center gap-2">
@@ -216,36 +170,7 @@ export default function MainPresenter({ onStartPlanner }: MainPresenterProps) {
 
         {/* Deck Toolbar Controllers */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Theme Option Toggler */}
-          <div className="flex items-center gap-1 border border-slate-200 bg-white/80 rounded-lg p-1 text-xs shadow-xs">
-            <Sliders className="w-3.5 h-3.5 text-slate-400 ml-1 shrink-0" />
-            <select
-              id="theme-select"
-              value={presentationTheme}
-              onChange={(e: any) => setPresentationTheme(e.target.value)}
-              className="font-mono text-[10px] font-black bg-transparent text-slate-800 outline-none border-none py-0.5 pr-2 pl-1 cursor-pointer uppercase tracking-wider"
-            >
-              <option value="bold-typography">Uptown Gold</option>
-              <option value="classic-light">Slate Light</option>
-              <option value="mint-forest">Mint Teal</option>
-              <option value="dark-cosmic">Cosmic Dark</option>
-            </select>
-          </div>
 
-          {/* Toggle Presenter Companion Panel */}
-          <button
-            id="btn-toggle-presenter"
-            onClick={() => setIsPresenterMode(!isPresenterMode)}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-              isPresenterMode
-                ? 'bg-cyan-500 border-cyan-400 text-slate-950 font-black shadow-xs'
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 shadow-xs'
-            }`}
-            title="Shows private logs, pitch notes, and training clock timers"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Presenter Notes</span>
-          </button>
 
           {/* Printable layouts Compilation trigger */}
           <button
@@ -262,87 +187,10 @@ export default function MainPresenter({ onStartPlanner }: MainPresenterProps) {
 
       {/* Main presentation canvas */}
       <main className="max-w-6xl w-full mx-auto flex-1 flex flex-col lg:flex-row items-stretch gap-6 justify-center">
-        {/* Presenter Mode Left column: Pitch Notes and Practicing Stopwatch */}
-        {isPresenterMode && (
-          <motion.aside
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="w-full lg:w-1/3 flex flex-col gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 text-slate-200 shadow-xl"
-          >
-            <div className="border-b border-slate-800 pb-3 flex justify-between items-center">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-                <h4 className="text-xs font-bold uppercase tracking-widest font-mono text-cyan-400">Coaching Pitch Companion</h4>
-              </div>
 
-              {/* Reset clock trigger */}
-              <button
-                id="btn-reset-timer"
-                onClick={resetTimer}
-                className="text-slate-400 hover:text-white transition-colors"
-                title="Reset pitch stopwatch"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Practical Practice Stopwatch clock */}
-            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
-              <div>
-                <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500 block leading-tight">Pitch Practice Clock</span>
-                <span className="text-3xl font-black font-mono text-white tracking-widest block mt-1">
-                  {formatTimer(timerSeconds)}
-                </span>
-              </div>
-
-              <button
-                id="btn-toggle-timer"
-                onClick={() => setIsTimerRunning(!isTimerRunning)}
-                className={`p-3 rounded-lg flex items-center justify-center cursor-pointer transition-colors ${
-                  isTimerRunning ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
-                }`}
-                title={isTimerRunning ? 'Pause tracking' : 'Start tracking'}
-              >
-                {isTimerRunning ? <Pause className="w-4 h-4 shrink-0" /> : <Play className="w-4 h-4 shrink-0" />}
-              </button>
-            </div>
-
-            {/* Secret Presenter Pitch Notes */}
-            <div className="flex-1 flex flex-col justify-between gap-3">
-              <div className="space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-slate-500 block">Trainer Pitch Directives</span>
-                <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300 leading-relaxed font-sans italic text-justify min-h-[140px]">
-                  "{presenterNotes[currentSlideIndex]}"
-                </div>
-              </div>
-
-              {/* Dynamic Slides Thumbnail Checklist */}
-              <div className="space-y-1.5 border-t border-slate-800 pt-3">
-                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-slate-500 block mb-1">Slide Index Listing</span>
-                <div className="grid grid-cols-1 gap-1 max-h-[160px] overflow-y-auto pr-1">
-                  {slidesData.map((slide, sIdx) => (
-                    <button
-                      id={`thumb-nav-${sIdx}`}
-                      key={slide.id}
-                      onClick={() => setCurrentSlideIndex(sIdx)}
-                      className={`text-left p-1.5 pr-2.5 rounded-lg text-xs font-mono flex items-center justify-between border cursor-pointer ${
-                        currentSlideIndex === sIdx
-                          ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-400 font-bold'
-                          : 'bg-transparent border-transparent hover:bg-slate-800 text-slate-400'
-                      }`}
-                    >
-                      <span className="truncate">0{sIdx + 1}. {slide.category}</span>
-                      {currentSlideIndex === sIdx && <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.aside>
-        )}
 
         {/* Central Display slide canvas area */}
-        <section className={`flex-1 flex flex-col justify-between border p-6 min-h-[440px] md:min-h-[500px] rounded-3xl ${isPresenterMode ? 'bg-slate-950/50 border-slate-800 shadow-2xl' : themeStyle.card} relative overflow-hidden transition-all duration-300`}>
+        <section className={`flex-1 flex flex-col justify-between border p-6 min-h-[440px] md:min-h-[500px] rounded-3xl ${themeStyle.card} relative overflow-hidden transition-all duration-300`}>
           {/* Central content fade transition wrapper */}
           <div className="flex-1 flex items-center justify-center">
             <AnimatePresence mode="wait">
